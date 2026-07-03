@@ -118,6 +118,22 @@ export default function WorkspacePage() {
   const handleResearchLogEvent = useCallback((type: ThinkingEventType, label: string, description?: string) => {
     addEvent(type, label, description);
     setCascadeSeed((prev) => prev + 1);
+    // Auto-mentor annotation when a notebook section is filled
+    const mentorNotes: Record<string, string> = {
+      "Observation": "You identified a pattern in the problem. What changes and what stays constant?",
+      "Hypothesis": "That's a testable idea. Does your rule explain every case in the sequence?",
+      "Unknowns": "Good instinct — naming what's missing is often the breakthrough.",
+      "Experiment": "Interesting approach. What would happen if you tried a different starting point?",
+      "Reasoning step": "Walk me through your logic. Why does each step follow from the last?",
+      "Conclusion": "Solid synthesis. Imagine you had to convince a skeptic — what's your strongest evidence?",
+      "Reflection": "This metacognition is where real learning happens. What would you do differently?",
+    };
+    if (mentorNotes[label]) {
+      setMessages((prev) => [...prev, {
+        id: generateId(), role: "coach", content: mentorNotes[label], timestamp: Date.now(),
+        annotationType: "observation",
+      }]);
+    }
   }, [addEvent]);
 
   const wordCount = useMemo(() =>
@@ -220,6 +236,18 @@ export default function WorkspacePage() {
     } finally { setReplayLoading(false); }
   }, [challenge, messages, researchLog, events, mapNodes, elapsed, addEvent]);
 
+  // Keyboard shortcut: Ctrl+Enter to complete session
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        handleComplete();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [handleComplete]);
+
   if (!challenge) return null;
 
   if (isComplete) {
@@ -252,9 +280,15 @@ export default function WorkspacePage() {
             </span>
           </div>
         </div>
-        <button onClick={handleComplete} className="px-5 py-2 font-mono text-[13px] bg-neutral-900 text-neutral-50 hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors">
-          Review my thinking
-        </button>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600 hidden sm:inline">Ctrl+Enter</span>
+          <button
+            onClick={handleComplete}
+            className="px-6 py-2.5 font-mono text-[14px] bg-neutral-900 text-neutral-50 hover:bg-neutral-700 shadow-[0_0_0_0_transparent] hover:shadow-[0_0_16px_-4px_rgba(0,0,0,0.3)] dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 dark:hover:shadow-[0_0_16px_-4px_rgba(255,255,255,0.2)] transition-all duration-200"
+          >
+            Review my thinking
+          </button>
+        </div>
       </div>
 
       {/* Status bar */}
@@ -271,7 +305,7 @@ export default function WorkspacePage() {
         </div>
 
         {/* Middle: Thinking Map + Reasoning Path (30%) */}
-        <div className="flex w-[30%] flex-col overflow-y-auto" key={`cascade-${cascadeSeed}`}>
+        <div className="flex w-[30%] flex-col overflow-hidden" key={`cascade-${cascadeSeed}`}>
           <LiveThinkingMap nodes={mapNodes} onNodeClick={setSelectedMapNode} />
           <div className="border-t border-neutral-100 dark:border-neutral-800">
             <ReasoningPath events={events} />

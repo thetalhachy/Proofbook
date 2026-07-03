@@ -88,7 +88,7 @@ export const ResearchLog = memo(function ResearchLog({ data, onChange, onEvent, 
     <div className={cn("flex flex-col h-full", showFocusMode && "fixed inset-0 z-50 bg-white dark:bg-neutral-950 pt-12", className)}>
       <div className="flex items-center justify-between px-6 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-4">
-          <span className="font-mono text-[12px] font-medium uppercase tracking-widest text-neutral-400">Research Log</span>
+          <span className="font-mono text-[14px] font-medium uppercase tracking-widest text-neutral-400">Research Log</span>
           <span className="font-mono text-[12px] text-neutral-300 dark:text-neutral-600">{totalWords} words</span>
           <span className="font-mono text-[12px] text-neutral-300 dark:text-neutral-600">{activeSections}/7</span>
           {lastEdited && (

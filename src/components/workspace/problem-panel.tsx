@@ -16,12 +16,12 @@ export const ProblemPanel = memo(function ProblemPanel({ challenge }: ProblemPan
         onClick={() => setExpanded(!expanded)}
         className="flex items-center gap-3 w-full px-6 py-3 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900/30 transition-colors"
       >
-        <span className="font-mono text-xs font-medium uppercase tracking-widest text-neutral-400">Problem</span>
+        <span className="font-mono text-[14px] font-medium uppercase tracking-widest text-neutral-400">Problem</span>
         <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600 ml-auto">{expanded ? "[-]" : "[+]"}</span>
       </button>
       {expanded && (
         <div className="px-6 pb-5 space-y-4 animate-fade-in">
-          <p className="font-mono text-[17px] leading-relaxed text-neutral-900 dark:text-neutral-100 whitespace-pre-line font-[450]">
+          <p className="font-mono text-[19px] leading-relaxed text-neutral-900 dark:text-neutral-100 whitespace-pre-line font-[450]">
             {challenge.problemStatement}
           </p>
           <div className="grid grid-cols-2 gap-4">

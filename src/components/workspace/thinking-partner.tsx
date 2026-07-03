@@ -44,7 +44,7 @@ export const ThinkingPartner = memo(function ThinkingPartner({ messages, onSendM
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-6 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-neutral-400">Research Mentor</span>
+          <span className="font-mono text-[13px] font-medium uppercase tracking-widest text-neutral-400">Research Mentor</span>
           <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600">annotations</span>
         </div>
         <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600">{messages.length} notes</span>
