@@ -54,9 +54,9 @@ export const ThinkingPartner = memo(function ThinkingPartner({ messages, onSendM
         <div className="p-5 space-y-4">
           {messages.length === 0 && (
             <div className="pl-4 py-2 border-l-2 border-neutral-200 dark:border-neutral-700">
-              <div className="font-mono text-[11px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Note</div>
+              <div className="font-mono text-[11px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Observation</div>
               <p className="font-mono text-[14px] text-neutral-400 italic leading-relaxed">
-                Share your reasoning and the mentor will respond with observations and questions.
+                As you work through the problem, the mentor will annotate your thinking here — like margin notes in a research paper.
               </p>
             </div>
           )}
@@ -93,7 +93,7 @@ export const ThinkingPartner = memo(function ThinkingPartner({ messages, onSendM
             disabled={!input.trim() || loading}
             className="px-4 py-2.5 font-mono text-[12px] bg-neutral-900 text-neutral-50 hover:bg-neutral-700 disabled:opacity-30 disabled:pointer-events-none dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors"
           >
-            Share
+            Record Thought
           </button>
         </div>
       </form>

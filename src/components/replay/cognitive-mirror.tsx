@@ -2,71 +2,114 @@
 
 import { memo } from "react";
 import { CognitiveProfile } from "@/types";
+import { cn } from "@/lib/utils";
 
 interface CognitiveMirrorProps {
   profile: CognitiveProfile;
 }
 
-function StarRating({ value }: { value: number }) {
+function StarRow({ value }: { value: number }) {
   return (
-    <span className="font-mono text-[15px] tracking-wider text-neutral-300 dark:text-neutral-600">
+    <span className="font-mono text-[22px] tracking-[0.15em] text-neutral-300 dark:text-neutral-600">
       {"★".repeat(value)}{"☆".repeat(5 - value)}
     </span>
   );
 }
 
+function Divider() {
+  return <div className="w-full h-px bg-neutral-300 dark:bg-neutral-700 my-2" />;
+}
+
 export const CognitiveMirror = memo(function CognitiveMirror({ profile }: CognitiveMirrorProps) {
+  const strengths: { label: string; value: number }[] = [];
+  const weaknesses: { label: string; value: number }[] = [];
+
   const traits = [
-    { label: "Observation Quality", value: profile.observationQuality },
-    { label: "Hypothesis Testing", value: profile.hypothesisTesting },
-    { label: "Persistence", value: profile.persistence },
-    { label: "Verification", value: profile.verification },
-    { label: "Flexibility", value: profile.flexibility },
+    { label: "Observation", key: "observationQuality" as const },
+    { label: "Experimentation", key: "hypothesisTesting" as const },
+    { label: "Verification", key: "verification" as const },
+    { label: "Adaptability", key: "flexibility" as const },
+    { label: "Persistence", key: "persistence" as const },
   ];
 
+  for (const t of traits) {
+    const v = profile[t.key];
+    if (v >= 4) strengths.push({ label: t.label, value: v });
+    else if (v <= 2) weaknesses.push({ label: t.label, value: v });
+  }
+
   return (
-    <div className="mx-auto max-w-2xl px-10 py-16">
-      <div className="mb-12">
-        <div className="font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-neutral-400 mb-4">
+    <div className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-10 py-16">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="font-mono text-[10px] font-medium uppercase tracking-[0.3em] text-neutral-400 mb-4">
           Session Complete
         </div>
         <h1 className="text-3xl font-light tracking-tight text-neutral-900 dark:text-neutral-50">
-          Cognitive Mirror
+          Thinking Profile
         </h1>
-        <p className="mt-2 font-mono text-[15px] text-neutral-400">
-          A reflection of your thinking patterns
+      </div>
+
+      {/* Top divider */}
+      <div className="space-y-1 mb-6">
+        <div className="h-px bg-neutral-300 dark:bg-neutral-700" />
+        <div className="h-px bg-neutral-200 dark:bg-neutral-800" />
+      </div>
+
+      {/* Star ratings */}
+      <div className="space-y-4 mb-6">
+        {traits.map((trait) => (
+          <div key={trait.key} className="flex items-center justify-between">
+            <span className="font-mono text-[15px] tracking-wide text-neutral-700 dark:text-neutral-300 uppercase">{trait.label}</span>
+            <StarRow value={profile[trait.key]} />
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom divider */}
+      <div className="space-y-1 mb-8">
+        <div className="h-px bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-px bg-neutral-300 dark:bg-neutral-700" />
+      </div>
+
+      {/* Biggest Strength */}
+      <div className="mb-6">
+        <div className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400 mb-2">
+          Biggest Strength
+        </div>
+        <p className="font-mono text-[16px] leading-relaxed text-neutral-800 dark:text-neutral-200">
+          {profile.thinkingStyle}
         </p>
       </div>
 
-      <div className="space-y-12">
-        <div>
-          <h2 className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-400">Thinking Style</h2>
-          <div className="w-8 h-px bg-neutral-200 dark:bg-neutral-700 mb-4" />
-          <p className="font-mono text-[16px] leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {profile.thinkingStyle}
-          </p>
-        </div>
+      <Divider />
 
-        <div>
-          <h2 className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-400">Thinking Profile</h2>
-          <div className="w-8 h-px bg-neutral-200 dark:bg-neutral-700 mb-4" />
-          <div className="space-y-4">
-            {traits.map((trait) => (
-              <div key={trait.label} className="flex items-center justify-between">
-                <span className="font-mono text-[14px] text-neutral-700 dark:text-neutral-300">{trait.label}</span>
-                <StarRating value={trait.value} />
-              </div>
-            ))}
-          </div>
+      {/* Blind Spot */}
+      <div className="my-6">
+        <div className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400 mb-2">
+          Blind Spot
         </div>
+        <p className="font-mono text-[16px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+          {profile.growthSuggestion}
+        </p>
+      </div>
 
-        <div>
-          <h2 className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-400">Growth Suggestion</h2>
-          <div className="w-8 h-px bg-neutral-200 dark:bg-neutral-700 mb-4" />
-          <p className="font-mono text-[16px] leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {profile.growthSuggestion}
-          </p>
+      <Divider />
+
+      {/* Next Challenge */}
+      <div className="mt-6">
+        <div className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400 mb-2">
+          Next Challenge
         </div>
+        <p className="font-mono text-[16px] leading-relaxed text-neutral-600 dark:text-neutral-400 italic">
+          {profile.growthSuggestion}
+        </p>
+      </div>
+
+      {/* Bottom bar */}
+      <div className="space-y-1 mt-12">
+        <div className="h-px bg-neutral-300 dark:bg-neutral-700" />
+        <div className="h-px bg-neutral-200 dark:bg-neutral-800" />
       </div>
     </div>
   );

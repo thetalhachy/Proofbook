@@ -47,15 +47,15 @@ export default function Home() {
       {/* Hero */}
       <section className="py-20 md:py-24">
         <div className="max-w-2xl">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.25em] text-neutral-400">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.25em] text-neutral-400 animate-fade-up">
             ThinkForge
           </p>
-          <h1 className="mt-5 text-3xl font-light leading-tight tracking-tight md:text-4xl text-neutral-900 dark:text-neutral-50">
+          <h1 className="mt-5 text-3xl font-light leading-tight tracking-tight md:text-4xl text-neutral-900 dark:text-neutral-50 animate-fade-up animate-fade-up-d1">
             Don&apos;t ask for answers.
             <br />
             <span className="font-semibold">Build better thinking.</span>
           </h1>
-          <p className="mt-3 max-w-lg font-mono text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+          <p className="mt-3 max-w-lg font-mono text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 animate-fade-up animate-fade-up-d2">
             A cognitive coaching workspace that guides you with questions,
             not answers. Choose a challenge and start thinking.
           </p>

@@ -23,6 +23,7 @@ import { generateCoachPrompt } from "@/lib/prompts/coach";
 import { generateHintPrompt } from "@/lib/prompts/hint";
 import { generateReplayPrompt } from "@/lib/prompts/evaluation";
 import { generateCoachResponse, generateHint, generateReplayAnalysis } from "@/lib/gemini";
+import { cn } from "@/lib/utils";
 
 const emptyResearchLog: ResearchLogData = {
   observations: "", hypothesis: "", unknowns: "",
@@ -38,6 +39,16 @@ function detectSessionState(events: ThinkingEvent[], hintLevel: HintLevel, hasCo
   if (events.length > 2) return "thinking";
   return "thinking";
 }
+
+const focusLabels: Record<SessionState, string> = {
+  thinking:     "Analyzing the problem",
+  exploring:    "Exploring hypotheses",
+  testing:      "Testing ideas",
+  stuck:        "Re-evaluating approach",
+  breakthrough: "Synthesizing insights",
+  reflecting:   "Reviewing conclusions",
+  completed:    "Session complete",
+};
 
 function computeMetrics(researchLog: ResearchLogData, events: ThinkingEvent[], elapsed: number, hintLevel: HintLevel): ThinkingMetrics {
   return {
@@ -71,6 +82,8 @@ export default function WorkspacePage() {
   const challenge = challenges.find((c) => c.id === params.id);
   const sessionIdRef = useRef(generateId());
   const startTimeRef = useRef(Date.now());
+  const prevActiveRef = useRef(0);
+  const [cascadeSeed, setCascadeSeed] = useState(0);
 
   const [researchLog, setResearchLog] = useState<ResearchLogData>(emptyResearchLog);
   const [messages, setMessages] = useState<CoachMessage[]>([]);
@@ -104,13 +117,24 @@ export default function WorkspacePage() {
 
   const handleResearchLogEvent = useCallback((type: ThinkingEventType, label: string, description?: string) => {
     addEvent(type, label, description);
+    setCascadeSeed((prev) => prev + 1);
   }, [addEvent]);
 
   const wordCount = useMemo(() =>
     Object.values(researchLog).reduce((sum, v) => sum + v.split(/\s+/).filter(Boolean).length, 0), [researchLog]);
 
+  const activeSections = useMemo(() =>
+    Object.entries(researchLog).filter(([, v]) => v.trim().length > 0).length, [researchLog]);
+
   const sessionState = useMemo(() => detectSessionState(events, hintLevel, !!researchLog.conclusion.trim()), [events, hintLevel, researchLog.conclusion]);
   const metrics = useMemo(() => computeMetrics(researchLog, events, elapsed, hintLevel), [researchLog, events, elapsed, hintLevel]);
+
+  // Cascade animation trigger when a new section gets filled
+  useEffect(() => {
+    if (activeSections > prevActiveRef.current) {
+      prevActiveRef.current = activeSections;
+    }
+  }, [activeSections]);
 
   const handleSendMessage = useCallback(async (content: string) => {
     if (!challenge) return;
@@ -221,16 +245,22 @@ export default function WorkspacePage() {
           <button onClick={() => router.push("/")} className="font-mono text-[14px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors">&larr; Back</button>
           <span className="font-mono text-[16px] font-medium text-neutral-900 dark:text-neutral-100">{challenge.title}</span>
           <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5">{challenge.difficulty}</span>
+          <div className="flex items-center gap-2 ml-3 pl-3 border-l border-neutral-200 dark:border-neutral-700">
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-400">Focus</span>
+            <span className={cn("font-mono text-[13px] font-medium", sessionState === "stuck" ? "text-amber-600" : "text-neutral-700 dark:text-neutral-300")}>
+              {focusLabels[sessionState]}
+            </span>
+          </div>
         </div>
         <button onClick={handleComplete} className="px-5 py-2 font-mono text-[13px] bg-neutral-900 text-neutral-50 hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors">
           Review my thinking
         </button>
       </div>
 
-      {/* Single status bar — no duplicated info */}
+      {/* Status bar */}
       <StatusBar elapsed={elapsed} hintLevel={hintLevel} wordCount={wordCount} sessionState={sessionState} metrics={metrics} />
 
-      {/* Main workspace — 3-column, Research Log dominates */}
+      {/* Main workspace */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left: Problem + Research Log (45%) */}
         <div className="flex w-[45%] flex-col border-r border-neutral-100 dark:border-neutral-800">
@@ -241,7 +271,7 @@ export default function WorkspacePage() {
         </div>
 
         {/* Middle: Thinking Map + Reasoning Path (30%) */}
-        <div className="flex w-[30%] flex-col overflow-y-auto">
+        <div className="flex w-[30%] flex-col overflow-y-auto" key={`cascade-${cascadeSeed}`}>
           <LiveThinkingMap nodes={mapNodes} onNodeClick={setSelectedMapNode} />
           <div className="border-t border-neutral-100 dark:border-neutral-800">
             <ReasoningPath events={events} />

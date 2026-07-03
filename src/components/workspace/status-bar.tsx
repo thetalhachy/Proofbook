@@ -36,27 +36,30 @@ export const StatusBar = memo(function StatusBar({ elapsed, hintLevel, wordCount
 
   return (
     <div className="flex items-center gap-5 px-6 py-2 bg-neutral-50/50 dark:bg-neutral-900/30 border-b border-neutral-100 dark:border-neutral-800 text-[13px]">
-      <MetaItem label="Time" value={formatTime(elapsed)} />
+      <div className="flex items-center gap-1.5">
+        <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">Time</span>
+        <span className="font-mono text-[13px] tabular-nums text-neutral-600 dark:text-neutral-400">{formatTime(elapsed)}</span>
+      </div>
       <span className="text-neutral-200 dark:text-neutral-700 text-[11px]">/</span>
       <span className={cn("font-mono text-[13px] font-medium tracking-wider", state.color)}>{state.label}</span>
       <span className="text-neutral-200 dark:text-neutral-700 text-[11px]">/</span>
-      <MetaItem label="Obs" value={String(metrics.observationsWritten)} accent={metrics.observationsWritten > 0} />
-      <MetaItem label="Hyp" value={String(metrics.hypothesesGenerated)} accent={metrics.hypothesesGenerated > 0} />
-      <MetaItem label="Exp" value={String(metrics.experimentsTried)} accent={metrics.experimentsTried > 0} />
-      <MetaItem label="Steps" value={String(metrics.reasoningSteps)} />
+      <GlyphItem glyph="○" value={String(metrics.observationsWritten)} accent={metrics.observationsWritten > 0} />
+      <GlyphItem glyph="◇" value={String(metrics.hypothesesGenerated)} accent={metrics.hypothesesGenerated > 0} />
+      <GlyphItem glyph="□" value={String(metrics.experimentsTried)} accent={metrics.experimentsTried > 0} />
+      <GlyphItem glyph="→" value={String(metrics.reasoningSteps)} />
       <span className="text-neutral-200 dark:text-neutral-700 text-[11px]">/</span>
-      <MetaItem label="Hints" value={`${hintLevel}/5`} accent={hintLevel > 0} />
-      <MetaItem label="Words" value={String(wordCount)} />
+      <GlyphItem glyph="?" value={`${hintLevel}/5`} accent={hintLevel > 0} />
+      <GlyphItem glyph="¶" value={String(wordCount)} />
       <div className="flex-1" />
       <span className="font-mono text-[12px] text-neutral-300 dark:text-neutral-600">{now}</span>
     </div>
   );
 });
 
-const MetaItem = memo(function MetaItem({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+const GlyphItem = memo(function GlyphItem({ glyph, value, accent }: { glyph: string; value: string; accent?: boolean }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">{label}</span>
+      <span className={cn("font-mono text-[13px]", accent ? "text-neutral-600 dark:text-neutral-400" : "text-neutral-300 dark:text-neutral-600")}>{glyph}</span>
       <span className={cn("font-mono text-[13px] tabular-nums", accent ? "text-amber-600 font-medium dark:text-amber-400" : "text-neutral-600 dark:text-neutral-400")}>{value}</span>
     </div>
   );

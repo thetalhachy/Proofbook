@@ -26,11 +26,11 @@ export const ProblemPanel = memo(function ProblemPanel({ challenge }: ProblemPan
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 bg-neutral-50 dark:bg-neutral-900/50">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-neutral-400 mb-2">Goal</div>
+              <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-neutral-400 mb-2">Objective</div>
               <p className="font-mono text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{challenge.goal}</p>
             </div>
             <div className="p-4 bg-neutral-50 dark:bg-neutral-900/50">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-neutral-400 mb-2">Known</div>
+              <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-neutral-400 mb-2">Facts</div>
               <p className="font-mono text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{challenge.knownInformation}</p>
             </div>
           </div>
