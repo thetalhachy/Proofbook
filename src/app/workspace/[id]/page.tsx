@@ -14,8 +14,7 @@ import { ThinkingPartner } from "@/components/workspace/thinking-partner";
 import { HintMeter } from "@/components/hints/hint-meter";
 import { ReasoningPath } from "@/components/workspace/reasoning-path";
 import { LiveThinkingMap } from "@/components/workspace/live-thinking-map";
-import { SessionMeta } from "@/components/workspace/session-meta";
-import { ThinkingMetrics as ThinkingMetricsBar } from "@/components/workspace/thinking-metrics";
+import { StatusBar } from "@/components/workspace/status-bar";
 import { ProblemPanel } from "@/components/workspace/problem-panel";
 import { CognitiveMirror } from "@/components/replay/cognitive-mirror";
 import { ThinkingReplayView } from "@/components/replay/thinking-replay";
@@ -30,11 +29,7 @@ const emptyResearchLog: ResearchLogData = {
   experiments: "", reasoning: "", conclusion: "", reflection: "",
 };
 
-function detectSessionState(
-  events: ThinkingEvent[],
-  hintLevel: HintLevel,
-  hasConclusion: boolean
-): SessionState {
+function detectSessionState(events: ThinkingEvent[], hintLevel: HintLevel, hasConclusion: boolean): SessionState {
   if (hasConclusion) return "reflecting";
   if (hintLevel >= 3) return "stuck";
   if (events.some((e) => e.type === "insight" || e.type === "verification")) return "breakthrough";
@@ -44,20 +39,15 @@ function detectSessionState(
   return "thinking";
 }
 
-function computeMetrics(
-  researchLog: ResearchLogData,
-  events: ThinkingEvent[],
-  elapsed: number,
-  hintLevel: HintLevel
-): ThinkingMetrics {
+function computeMetrics(researchLog: ResearchLogData, events: ThinkingEvent[], elapsed: number, hintLevel: HintLevel): ThinkingMetrics {
   return {
     thinkingTime: elapsed,
-    observationsWritten: researchLog.observations.trim() ? 1 : 0,
-    hypothesesGenerated: researchLog.hypothesis.trim() ? 1 : 0,
-    experimentsTried: researchLog.experiments.trim() ? 1 : 0,
+    observationsWritten: researchLog.observations.trim() ? researchLog.observations.split(/\n+/).filter(Boolean).length : 0,
+    hypothesesGenerated: researchLog.hypothesis.trim() ? researchLog.hypothesis.split(/\n+/).filter(Boolean).length : 0,
+    experimentsTried: researchLog.experiments.trim() ? researchLog.experiments.split(/\n+/).filter(Boolean).length : 0,
     reasoningSteps: events.filter((e) => e.type === "attempt").length,
     hintsRequested: hintLevel,
-    reflectionScore: researchLog.reflection.trim() ? Math.min(5, Math.ceil(researchLog.reflection.length / 40)) : 0,
+    reflectionScore: researchLog.reflection.trim() ? Math.min(5, Math.ceil(researchLog.reflection.split(/\s+/).filter(Boolean).length / 10)) : 0,
   };
 }
 
@@ -67,14 +57,7 @@ function buildMapNode(event: ThinkingEvent): MapNode {
     attempt: "experiment", hint_requested: "hint", correction: "correction",
     insight: "insight", verification: "verification", reflection: "reflection",
   };
-  return {
-    id: event.id,
-    type: typeMap[event.type] || "observation",
-    label: event.label,
-    description: event.description,
-    timestamp: event.timestamp,
-    linkedEventId: event.id,
-  };
+  return { id: event.id, type: typeMap[event.type] || "observation", label: event.label, description: event.description, timestamp: event.timestamp, linkedEventId: event.id };
 }
 
 const emptyMetrics: ThinkingMetrics = {
@@ -101,10 +84,6 @@ export default function WorkspacePage() {
   const [cognitiveProfile, setCognitiveProfile] = useState<CognitiveProfile | null>(null);
   const [replayLoading, setReplayLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [sessionNumber] = useState(() => {
-    try { const stored = JSON.parse(localStorage.getItem("thinkforge_sessions") || "[]"); return stored.length + 1; }
-    catch { return 1; }
-  });
   const [selectedMapNode, setSelectedMapNode] = useState<MapNode | null>(null);
 
   useEffect(() => {
@@ -128,9 +107,7 @@ export default function WorkspacePage() {
   }, [addEvent]);
 
   const wordCount = useMemo(() =>
-    Object.values(researchLog).reduce((sum, v) => sum + v.split(/\s+/).filter(Boolean).length, 0),
-    [researchLog]
-  );
+    Object.values(researchLog).reduce((sum, v) => sum + v.split(/\s+/).filter(Boolean).length, 0), [researchLog]);
 
   const sessionState = useMemo(() => detectSessionState(events, hintLevel, !!researchLog.conclusion.trim()), [events, hintLevel, researchLog.conclusion]);
   const metrics = useMemo(() => computeMetrics(researchLog, events, elapsed, hintLevel), [researchLog, events, elapsed, hintLevel]);
@@ -146,8 +123,7 @@ export default function WorkspacePage() {
       const response = await generateCoachResponse(COACH_SYSTEM_PROMPT, userPrompt);
       const isQuestion = response.includes("?");
       addEvent(isQuestion ? "ai_question" : "observation", isQuestion ? "Question from mentor" : "Mentor observation", response.slice(0, 60));
-      const coachMsg: CoachMessage = { id: generateId(), role: "coach", content: response, timestamp: Date.now(), hintLevel };
-      setMessages((prev) => [...prev, coachMsg]);
+      setMessages((prev) => [...prev, { id: generateId(), role: "coach", content: response, timestamp: Date.now(), hintLevel }]);
     } catch {
       setMessages((prev) => [...prev, { id: generateId(), role: "coach", content: "I'm having trouble processing that. Could you rephrase your thinking?", timestamp: Date.now() }]);
     } finally { setCoachLoading(false); }
@@ -177,13 +153,10 @@ export default function WorkspacePage() {
       const prompt = generateReplayPrompt(challenge.problemStatement, messages.map((m) => ({ role: m.role, content: m.content })), Object.values(researchLog).join("\n\n"), messages.filter((m) => m.hintLevel).map((m) => m.hintLevel!));
       const analysisText = await generateReplayAnalysis(prompt);
       let replayData: ThinkingReplay;
-      try { replayData = JSON.parse(analysisText); }
-      catch {
+      try { replayData = JSON.parse(analysisText); } catch {
         replayData = {
-          reasoningStrategy: "You worked through the problem methodically.", mistakes: [],
-          turningPoints: ["Your understanding evolved as you engaged with the problem."],
-          persistence: "You persisted through the challenge.", hintsUsed: [],
-          suggestedImprovements: ["Keep practicing this type of problem."],
+          reasoningStrategy: "You worked through the problem methodically.", mistakes: [], turningPoints: ["Your understanding evolved as you engaged with the problem."],
+          persistence: "You persisted through the challenge.", hintsUsed: [], suggestedImprovements: ["Keep practicing this type of problem."],
           summary: "You engaged with the problem and developed your reasoning.",
         };
       }
@@ -191,16 +164,16 @@ export default function WorkspacePage() {
 
       const profile: CognitiveProfile = {
         thinkingStyle: researchLog.hypothesis.trim()
-          ? "You formed a hypothesis and tested it against the evidence."
-          : "You explored the problem through observation and reasoning.",
-        observationQuality: Math.min(5, Math.max(1, Math.ceil((researchLog.observations.split(/\s+/).filter(Boolean).length) / 15))),
+          ? "You developed a hypothesis and tested it against the available evidence."
+          : "You explored the problem through careful observation and reasoning.",
+        observationQuality: Math.min(5, Math.max(1, Math.ceil((researchLog.observations.split(/\s+/).filter(Boolean).length) / 12))),
         persistence: Math.min(5, Math.max(1, Math.ceil(events.length / 3))),
-        hypothesisTesting: researchLog.hypothesis.trim() ? Math.min(5, Math.max(1, Math.ceil(researchLog.hypothesis.length / 30))) : 1,
-        verification: researchLog.conclusion.trim() ? Math.min(5, Math.max(1, Math.ceil(researchLog.conclusion.length / 30))) : 1,
+        hypothesisTesting: researchLog.hypothesis.trim() ? Math.min(5, Math.max(1, Math.ceil(researchLog.hypothesis.length / 25))) : 1,
+        verification: researchLog.conclusion.trim() ? Math.min(5, Math.max(1, Math.ceil(researchLog.conclusion.length / 25))) : 1,
         flexibility: hintLevel > 0 ? Math.min(5, 3 + hintLevel) : 3,
         growthSuggestion: hintLevel > 2
-          ? "You requested help at key moments. Next time, try generating multiple hypotheses before choosing one path."
-          : "Great work reasoning independently! Consider explicitly listing what you know before diving into solutions.",
+          ? "You recognized when to seek guidance, which shows good self-awareness. For your next challenge, try generating at least two competing hypotheses before deciding which path to pursue."
+          : "You showed strong independent reasoning. To deepen your skills, practice explicitly listing what you know before diving into the solution — this often reveals hidden assumptions.",
       };
       setCognitiveProfile(profile);
 
@@ -214,7 +187,7 @@ export default function WorkspacePage() {
         const stored = JSON.parse(localStorage.getItem("thinkforge_sessions") || "[]");
         stored.push(session);
         localStorage.setItem("thinkforge_sessions", JSON.stringify(stored));
-      } catch { /* storage unavailable */ }
+      } catch { /* noop */ }
     } catch {
       setReplay({
         reasoningStrategy: "You worked through the problem.", mistakes: [], turningPoints: [],
@@ -230,12 +203,8 @@ export default function WorkspacePage() {
       return (
         <div className="flex items-center justify-center min-h-[80vh]">
           <div className="text-center">
-            <div className="flex gap-1 justify-center mb-3">
-              <span className="h-1 w-1 rounded-full bg-neutral-300 thinking-pulse" />
-              <span className="h-1 w-1 rounded-full bg-neutral-300 thinking-pulse" style={{ animationDelay: "0.3s" }} />
-              <span className="h-1 w-1 rounded-full bg-neutral-300 thinking-pulse" style={{ animationDelay: "0.6s" }} />
-            </div>
-            <p className="font-mono text-[10px] text-neutral-400">Analyzing your thinking...</p>
+            <div className="flex gap-1.5 justify-center mb-4"><span className="h-2 w-2 rounded-full bg-neutral-300 thinking-pulse" /><span className="h-2 w-2 rounded-full bg-neutral-300 thinking-pulse" style={{ animationDelay: "0.3s" }} /><span className="h-2 w-2 rounded-full bg-neutral-300 thinking-pulse" style={{ animationDelay: "0.6s" }} /></div>
+            <p className="font-mono text-[14px] text-neutral-400">Analyzing your thinking...</p>
           </div>
         </div>
       );
@@ -249,44 +218,38 @@ export default function WorkspacePage() {
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-4">
-          <button onClick={() => router.push("/")} className="font-mono text-[13px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors">&larr; Back</button>
-          <span className="font-mono text-[15px] font-medium text-neutral-900 dark:text-neutral-100">{challenge.title}</span>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5">{challenge.difficulty}</span>
+          <button onClick={() => router.push("/")} className="font-mono text-[14px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors">&larr; Back</button>
+          <span className="font-mono text-[16px] font-medium text-neutral-900 dark:text-neutral-100">{challenge.title}</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5">{challenge.difficulty}</span>
         </div>
-        <button onClick={handleComplete} className="px-4 py-2 font-mono text-[12px] bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-neutral-100 transition-colors">
-          Complete session
+        <button onClick={handleComplete} className="px-5 py-2 font-mono text-[13px] bg-neutral-900 text-neutral-50 hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors">
+          Review my thinking
         </button>
       </div>
 
-      {/* Session state + metrics bar */}
-      <SessionMeta
-        sessionNumber={sessionNumber} elapsed={elapsed} hintLevel={hintLevel}
-        wordCount={wordCount} sessionState={sessionState}
-        metrics={{ observations: metrics.observationsWritten, hypotheses: metrics.hypothesesGenerated, experiments: metrics.experimentsTried, hints: metrics.hintsRequested }}
-        isAutosaving={false}
-      />
-      <ThinkingMetricsBar metrics={metrics} />
+      {/* Single status bar — no duplicated info */}
+      <StatusBar elapsed={elapsed} hintLevel={hintLevel} wordCount={wordCount} sessionState={sessionState} metrics={metrics} />
 
-      {/* Main workspace — 3-column layout */}
+      {/* Main workspace — 3-column, Research Log dominates */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left column: Problem + Research Log */}
-        <div className="flex w-[40%] flex-col border-r border-neutral-100 dark:border-neutral-800">
+        {/* Left: Problem + Research Log (45%) */}
+        <div className="flex w-[45%] flex-col border-r border-neutral-100 dark:border-neutral-800">
           <ProblemPanel challenge={challenge} />
           <div className="flex-1 overflow-hidden">
             <ResearchLog data={researchLog} onChange={setResearchLog} onEvent={handleResearchLogEvent} className="h-full" />
           </div>
         </div>
 
-        {/* Middle column: Thinking Map + Reasoning Path */}
-        <div className="flex w-[32%] flex-col overflow-y-auto">
+        {/* Middle: Thinking Map + Reasoning Path (30%) */}
+        <div className="flex w-[30%] flex-col overflow-y-auto">
           <LiveThinkingMap nodes={mapNodes} onNodeClick={setSelectedMapNode} />
           <div className="border-t border-neutral-100 dark:border-neutral-800">
             <ReasoningPath events={events} />
           </div>
         </div>
 
-        {/* Right column: Thinking Partner + Hint Meter */}
-        <div className="flex w-[28%] flex-col border-l border-neutral-100 dark:border-neutral-800">
+        {/* Right: Research Mentor + Support (25%) */}
+        <div className="flex w-[25%] flex-col border-l border-neutral-100 dark:border-neutral-800">
           <div className="flex-1 overflow-hidden">
             <ThinkingPartner messages={messages} onSendMessage={handleSendMessage} loading={coachLoading} />
           </div>
