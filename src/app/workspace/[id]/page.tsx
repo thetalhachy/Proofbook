@@ -98,6 +98,7 @@ export default function WorkspacePage() {
   const [replayLoading, setReplayLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [selectedMapNode, setSelectedMapNode] = useState<MapNode | null>(null);
+  const [readingMode, setReadingMode] = useState(false);
 
   useEffect(() => {
     if (!challenge) { router.push("/"); return; }
@@ -248,6 +249,28 @@ export default function WorkspacePage() {
     return () => window.removeEventListener("keydown", handler);
   }, [handleComplete]);
 
+  // Reading mode: Space opens, ESC closes
+  useEffect(() => {
+    if (readingMode) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === " " && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+        e.preventDefault();
+        setReadingMode(true);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [readingMode]);
+
+  useEffect(() => {
+    if (!readingMode) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setReadingMode(false);
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [readingMode]);
+
   if (!challenge) return null;
 
   if (isComplete) {
@@ -320,6 +343,43 @@ export default function WorkspacePage() {
           <HintMeter currentLevel={hintLevel} onRequestHint={handleRequestHint} disabled={coachLoading} loading={hintLoading} />
         </div>
       </div>
+
+      {/* Reading Mode overlay */}
+      {readingMode && (
+        <div
+          className="fixed inset-0 z-50 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-sm animate-fade-in"
+          onClick={() => setReadingMode(false)}
+        >
+          <div className="mx-auto max-w-3xl px-10 py-16 overflow-y-auto h-full" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6">
+              <div className="font-mono text-[10px] font-medium uppercase tracking-[0.3em] text-neutral-400">
+                {challenge.title}
+              </div>
+              <button
+                onClick={() => setReadingMode(false)}
+                className="font-mono text-[13px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors"
+              >
+                ESC &times;
+              </button>
+            </div>
+            <div className="w-10 h-px bg-neutral-300 dark:bg-neutral-700 mb-6" />
+            <p className="font-mono text-[17px] leading-10 text-neutral-900 dark:text-neutral-100 whitespace-pre-line font-[450]">
+              {challenge.problemStatement}
+            </p>
+            <div className="w-10 h-px bg-neutral-200 dark:bg-neutral-800 my-6" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div className="p-5 bg-neutral-50 dark:bg-neutral-900/50">
+                <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-neutral-400 mb-2">Objective</div>
+                <p className="font-mono text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{challenge.goal}</p>
+              </div>
+              <div className="p-5 bg-neutral-50 dark:bg-neutral-900/50">
+                <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-neutral-400 mb-2">Facts</div>
+                <p className="font-mono text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{challenge.knownInformation}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
