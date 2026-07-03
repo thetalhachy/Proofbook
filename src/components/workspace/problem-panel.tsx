@@ -17,28 +17,49 @@ export const ProblemPanel = memo(function ProblemPanel({ challenge }: ProblemPan
     return firstSentence || firstLine;
   }, [challenge.problemStatement]);
 
+  const handleTogglePanel = () => {
+    setPanelExpanded((prev) => !prev);
+    if (panelExpanded) setDetailsExpanded(false);
+  };
+
   return (
     <div>
       <button
-        onClick={() => setPanelExpanded(!panelExpanded)}
+        onClick={handleTogglePanel}
         className="flex items-center gap-3 w-full px-6 py-3 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900/30 transition-colors"
       >
         <span className="font-mono text-[14px] font-medium uppercase tracking-widest text-neutral-400">Problem</span>
         <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600 ml-auto">{panelExpanded ? "[-]" : "[+]"}</span>
       </button>
       {panelExpanded && (
-        <div className="px-6 pb-4 space-y-3 animate-fade-in">
+        <div className="px-6 pb-4 space-y-3 animate-fade-in max-h-[40vh] overflow-y-auto">
           {/* Preview line — always visible */}
           <p className="font-mono text-[16px] leading-8 text-neutral-700 dark:text-neutral-300 whitespace-pre-line">
             {preview}
           </p>
 
+          {/* Toggle */}
+          <button
+            onClick={() => setDetailsExpanded(!detailsExpanded)}
+            className="font-mono text-[13px] text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 border border-neutral-200 dark:border-neutral-700 px-3 py-1 transition-colors"
+          >
+            {detailsExpanded ? "Show less  ↑" : "Read full problem  ↓"}
+          </button>
+
           {/* Full problem — toggled */}
           {detailsExpanded && (
-            <div className="space-y-3 animate-fade-in">
-              <p className="font-mono text-[15px] leading-8 text-neutral-800 dark:text-neutral-200 whitespace-pre-line">
-                {challenge.problemStatement}
-              </p>
+            <div className="space-y-4 animate-fade-in pt-1">
+              <div className="flex items-start justify-between gap-4">
+                <p className="font-mono text-[15px] leading-8 text-neutral-800 dark:text-neutral-200 whitespace-pre-line flex-1">
+                  {challenge.problemStatement}
+                </p>
+                <button
+                  onClick={() => setDetailsExpanded(false)}
+                  className="font-mono text-[15px] text-neutral-300 hover:text-neutral-700 dark:hover:text-neutral-300 shrink-0 mt-1 transition-colors"
+                >
+                  &times;
+                </button>
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-4 bg-neutral-50 dark:bg-neutral-900/50">
@@ -59,14 +80,6 @@ export const ProblemPanel = memo(function ProblemPanel({ challenge }: ProblemPan
               </div>
             </div>
           )}
-
-          {/* Toggle */}
-          <button
-            onClick={() => setDetailsExpanded(!detailsExpanded)}
-            className="font-mono text-[12px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors"
-          >
-            {detailsExpanded ? "Show less" : "Read full problem"}
-          </button>
         </div>
       )}
     </div>
