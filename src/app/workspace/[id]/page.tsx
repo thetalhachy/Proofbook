@@ -305,7 +305,7 @@ export default function WorkspacePage() {
         </div>
 
         {/* Middle: Thinking Map + Reasoning Path (30%) */}
-        <div className="flex w-[30%] flex-col overflow-hidden" key={`cascade-${cascadeSeed}`}>
+        <div className="flex w-[30%] flex-col overflow-y-auto" key={`cascade-${cascadeSeed}`}>
           <LiveThinkingMap nodes={mapNodes} onNodeClick={setSelectedMapNode} />
           <div className="border-t border-neutral-100 dark:border-neutral-800">
             <ReasoningPath events={events} />
