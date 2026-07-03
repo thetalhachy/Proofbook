@@ -225,9 +225,9 @@ export default function WorkspacePage() {
         timeSpent: elapsed, stateHistory: [], metrics, cognitiveProfile: profile, replay: replayData,
       };
       try {
-        const stored = JSON.parse(localStorage.getItem("thinkforge_sessions") || "[]");
+        const stored = JSON.parse(localStorage.getItem("proofbook_sessions") || "[]");
         stored.push(session);
-        localStorage.setItem("thinkforge_sessions", JSON.stringify(stored));
+        localStorage.setItem("proofbook_sessions", JSON.stringify(stored));
       } catch { /* noop */ }
     } catch {
       setReplay({

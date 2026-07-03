@@ -12,7 +12,7 @@ export function generateHintPrompt(
     5: "Provide a complete explanation of how to approach and solve this problem, step by step.",
   };
 
-  return `You are a hint system for a cognitive coaching app called ThinkForge.
+  return `You are a hint system for a cognitive coaching app called Proofbook.
 
 Problem: ${problemStatement}
 

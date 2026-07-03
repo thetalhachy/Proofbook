@@ -16,7 +16,7 @@ export function Nav() {
           href="/"
           className="font-mono text-xs font-medium tracking-tight text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50 transition-colors"
         >
-          ThinkForge
+          Proofbook
         </Link>
         <nav className="flex items-center gap-5">
           <NavLink href="/" label="Home" pathname={pathname} />

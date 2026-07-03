@@ -17,7 +17,7 @@ export default function HistoryPage() {
   const [sessions, setSessions] = useState<Session[]>([]);
 
   useEffect(() => {
-    const stored = localStorage.getItem("thinkforge_sessions");
+    const stored = localStorage.getItem("proofbook_sessions");
     if (stored) {
       try {
         setSessions(JSON.parse(stored));

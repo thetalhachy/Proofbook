@@ -4,7 +4,7 @@ export function generateReplayPrompt(
   scratchpadContent: string,
   hintsUsed: number[]
 ): string {
-  return `You are analyzing a student's thinking process for ThinkForge's "Thinking Replay" feature.
+  return `You are analyzing a student's thinking process for Proofbook's "Thinking Replay" feature.
 
 Given the following problem, conversation, scratchpad, and hint usage, generate a JSON analysis with these fields:
 

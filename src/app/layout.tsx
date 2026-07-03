@@ -14,8 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ThinkForge — AI Cognitive Coach",
+  title: "Proofbook — AI Cognitive Coach",
   description: "AI shouldn't replace thinking. It should train it.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export default function RootLayout({

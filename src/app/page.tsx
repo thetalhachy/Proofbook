@@ -48,7 +48,7 @@ export default function Home() {
       <section className="py-20 md:py-24">
         <div className="max-w-2xl">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.25em] text-neutral-400 animate-fade-up">
-            ThinkForge
+            Proofbook
           </p>
           <h1 className="mt-5 text-3xl font-light leading-tight tracking-tight md:text-4xl text-neutral-900 dark:text-neutral-50 animate-fade-up animate-fade-up-d1">
             Don&apos;t ask for answers.
