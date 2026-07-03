@@ -1,28 +1,51 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { challenges } from "@/lib/challenges";
-import { Challenge, CoachMessage, HintLevel, Session, ThinkingReplay } from "@/types";
+import {
+  Challenge,
+  CoachMessage,
+  HintLevel,
+  Session,
+  ThinkingReplay,
+  NotebookData,
+  ThinkingEvent,
+  ThinkingEventType,
+} from "@/types";
 import { generateId } from "@/lib/utils";
-import { Scratchpad } from "@/components/scratchpad/scratchpad";
-import { CoachPanel } from "@/components/workspace/coach-panel";
+import { Notebook } from "@/components/scratchpad/notebook";
+import { ThinkingPartner } from "@/components/workspace/thinking-partner";
 import { HintMeter } from "@/components/hints/hint-meter";
+import { ThinkingTimeline } from "@/components/workspace/thinking-timeline";
+import { ThinkingGraph } from "@/components/workspace/thinking-graph";
+import { SessionMeta } from "@/components/workspace/session-meta";
 import { ThinkingReplayView } from "@/components/replay/thinking-replay";
 import { COACH_SYSTEM_PROMPT } from "@/lib/prompts/coach";
 import { generateCoachPrompt } from "@/lib/prompts/coach";
 import { generateHintPrompt } from "@/lib/prompts/hint";
-import { generateReflectionPrompt } from "@/lib/prompts/reflection";
 import { generateReplayPrompt } from "@/lib/prompts/evaluation";
 import { generateCoachResponse, generateHint, generateReplayAnalysis } from "@/lib/gemini";
+
+const emptyNotebook: NotebookData = {
+  observations: "",
+  hypothesis: "",
+  unknowns: "",
+  reasoning: "",
+  experiments: "",
+  conclusion: "",
+};
 
 export default function WorkspacePage() {
   const params = useParams();
   const router = useRouter();
   const challenge = challenges.find((c) => c.id === params.id);
+  const sessionIdRef = useRef(generateId());
+  const startTimeRef = useRef(Date.now());
 
-  const [scratchpad, setScratchpad] = useState("");
+  const [notebook, setNotebook] = useState<NotebookData>(emptyNotebook);
   const [messages, setMessages] = useState<CoachMessage[]>([]);
+  const [events, setEvents] = useState<ThinkingEvent[]>([]);
   const [hintLevel, setHintLevel] = useState<HintLevel>(0);
   const [coachLoading, setCoachLoading] = useState(false);
   const [hintLoading, setHintLoading] = useState(false);
@@ -30,12 +53,21 @@ export default function WorkspacePage() {
   const [replay, setReplay] = useState<ThinkingReplay | null>(null);
   const [replayLoading, setReplayLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [sessionId] = useState(generateId);
+  const [sessionNumber] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem("thinkforge_sessions") || "[]");
+      return stored.length + 1;
+    } catch {
+      return 1;
+    }
+  });
 
   useEffect(() => {
     if (!challenge) {
       router.push("/");
+      return;
     }
+    addEvent("started", "Session started");
   }, [challenge, router]);
 
   useEffect(() => {
@@ -45,9 +77,37 @@ export default function WorkspacePage() {
     return () => clearInterval(interval);
   }, []);
 
+  const addEvent = useCallback(
+    (type: ThinkingEventType, label: string, description?: string) => {
+      const event: ThinkingEvent = {
+        id: generateId(),
+        type,
+        label,
+        description,
+        timestamp: Date.now(),
+      };
+      setEvents((prev) => [...prev, event]);
+    },
+    []
+  );
+
+  const handleNotebookEvent = useCallback(
+    (type: ThinkingEventType, label: string, description?: string) => {
+      addEvent(type, label, description);
+    },
+    [addEvent]
+  );
+
+  const wordCount = Object.values(notebook).reduce(
+    (sum, v) => sum + v.split(/\s+/).filter(Boolean).length,
+    0
+  );
+
   const handleSendMessage = useCallback(
     async (content: string) => {
       if (!challenge) return;
+
+      addEvent("attempt", "Reasoning shared", content.slice(0, 60));
 
       const studentMsg: CoachMessage = {
         id: generateId(),
@@ -66,6 +126,13 @@ export default function WorkspacePage() {
           hintLevel
         );
         const response = await generateCoachResponse(COACH_SYSTEM_PROMPT, userPrompt);
+
+        const isQuestion = response.includes("?");
+        addEvent(
+          isQuestion ? "ai_question" : "observation",
+          isQuestion ? "Question from partner" : "Partner observation",
+          response.slice(0, 60)
+        );
 
         const coachMsg: CoachMessage = {
           id: generateId(),
@@ -87,13 +154,16 @@ export default function WorkspacePage() {
         setCoachLoading(false);
       }
     },
-    [challenge, messages, hintLevel]
+    [challenge, messages, hintLevel, addEvent]
   );
 
   const handleRequestHint = useCallback(async () => {
     if (!challenge || hintLevel >= 5) return;
     const newLevel = (hintLevel + 1) as HintLevel;
     setHintLevel(newLevel);
+
+    addEvent("hint_requested", `Hint level ${newLevel} requested`);
+
     setHintLoading(true);
 
     try {
@@ -125,18 +195,20 @@ export default function WorkspacePage() {
     } finally {
       setHintLoading(false);
     }
-  }, [challenge, hintLevel, messages]);
+  }, [challenge, hintLevel, messages, addEvent]);
 
   const handleComplete = useCallback(async () => {
     if (!challenge) return;
     setIsComplete(true);
     setReplayLoading(true);
 
+    addEvent("reflection", "Session complete", "Generating thinking replay...");
+
     try {
       const prompt = generateReplayPrompt(
         challenge.problemStatement,
         messages.map((m) => ({ role: m.role, content: m.content })),
-        scratchpad,
+        Object.values(notebook).join("\n\n"),
         messages.filter((m) => m.hintLevel).map((m) => m.hintLevel!)
       );
       const analysisText = await generateReplayAnalysis(prompt);
@@ -158,12 +230,14 @@ export default function WorkspacePage() {
       setReplay(replayData);
 
       const session: Session = {
-        id: sessionId,
+        id: sessionIdRef.current,
         challengeId: challenge.id,
-        startedAt: Date.now() - elapsed * 1000,
+        startedAt: startTimeRef.current,
         completedAt: Date.now(),
         messages,
-        scratchpadContent: scratchpad,
+        scratchpadContent: Object.values(notebook).join("\n\n---\n\n"),
+        notebook,
+        events,
         hintsUsed: messages.filter((m) => m.hintLevel).map((m) => m.hintLevel!),
         timeSpent: elapsed,
         replay: replayData,
@@ -189,7 +263,7 @@ export default function WorkspacePage() {
     } finally {
       setReplayLoading(false);
     }
-  }, [challenge, messages, scratchpad, elapsed, sessionId]);
+  }, [challenge, messages, notebook, events, elapsed, addEvent]);
 
   if (!challenge) return null;
 
@@ -197,7 +271,14 @@ export default function WorkspacePage() {
     if (replayLoading) {
       return (
         <div className="flex items-center justify-center min-h-[80vh]">
-          <p className="font-mono text-sm text-neutral-400">Analyzing your thinking...</p>
+          <div className="text-center">
+            <div className="flex gap-1 justify-center mb-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-neutral-300 thinking-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-neutral-300 thinking-pulse" style={{ animationDelay: "0.3s" }} />
+              <span className="h-1.5 w-1.5 rounded-full bg-neutral-300 thinking-pulse" style={{ animationDelay: "0.6s" }} />
+            </div>
+            <p className="font-mono text-xs text-neutral-400">Analyzing your thinking...</p>
+          </div>
         </div>
       );
     }
@@ -207,8 +288,9 @@ export default function WorkspacePage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-3rem)] max-w-6xl flex-col">
-      <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-2 dark:border-neutral-700">
+    <div className="mx-auto flex h-screen max-w-7xl flex-col">
+      {/* Top bar */}
+      <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-1.5 dark:border-neutral-700">
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.push("/")}
@@ -216,48 +298,72 @@ export default function WorkspacePage() {
           >
             &larr; Back
           </button>
-          <span className="font-mono text-[11px] text-neutral-700 dark:text-neutral-300">
+          <span className="font-mono text-[11px] font-medium text-neutral-800 dark:text-neutral-200">
             {challenge.title}
           </span>
-          <span className="font-mono text-[10px] text-neutral-400">
+          <span className="font-mono text-[8px] uppercase tracking-wider text-neutral-400 border border-neutral-200 dark:border-neutral-700 px-1.5 py-0.5">
             {challenge.difficulty}
           </span>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="font-mono text-[11px] text-neutral-400 tabular-nums">
-            {Math.floor(elapsed / 60)}:{(elapsed % 60).toString().padStart(2, "0")}
-          </span>
-          <button
-            onClick={handleComplete}
-            className="px-3 py-1 font-mono text-[11px] border border-neutral-200 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
-          >
-            Complete
-          </button>
-        </div>
+        <button
+          onClick={handleComplete}
+          className="px-3 py-1 font-mono text-[10px] border border-neutral-200 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+        >
+          Complete session
+        </button>
       </div>
 
+      {/* Session metadata bar */}
+      <SessionMeta
+        sessionNumber={sessionNumber}
+        elapsed={elapsed}
+        hintLevel={hintLevel}
+        wordCount={wordCount}
+        isAutosaving={false}
+        isComplete={false}
+      />
+
+      {/* Main workspace */}
       <div className="flex flex-1 overflow-hidden">
-        <div className="flex w-1/2 flex-col border-r border-neutral-200 dark:border-neutral-700">
-          <div className="border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
-            <h2 className="font-mono text-sm font-medium text-neutral-900 dark:text-neutral-50">
-              {challenge.title}
-            </h2>
-            <p className="mt-1 font-mono text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+        {/* Left panel: Problem + Notebook + Timeline */}
+        <div className="flex w-[65%] flex-col border-r border-neutral-200 dark:border-neutral-700">
+          {/* Problem statement */}
+          <div className="border-b border-neutral-200 px-4 py-3 dark:border-neutral-700 bg-neutral-50/30 dark:bg-neutral-900/30">
+            <div className="font-mono text-[9px] font-medium uppercase tracking-widest text-neutral-400 mb-1.5">
+              Problem
+            </div>
+            <p className="font-mono text-[12px] leading-relaxed text-neutral-700 dark:text-neutral-300 whitespace-pre-line">
               {challenge.problemStatement}
             </p>
           </div>
+
+          {/* Notebook */}
           <div className="flex-1 overflow-hidden">
-            <Scratchpad
-              content={scratchpad}
-              onChange={setScratchpad}
+            <Notebook
+              data={notebook}
+              onChange={setNotebook}
+              onEvent={handleNotebookEvent}
               className="h-full"
             />
           </div>
+
+          {/* Timeline + Graph footer */}
+          <div className="border-t border-neutral-200 dark:border-neutral-700">
+            <div className="flex">
+              <div className="w-1/2 border-r border-neutral-200 dark:border-neutral-700">
+                <ThinkingTimeline events={events} />
+              </div>
+              <div className="w-1/2">
+                <ThinkingGraph events={events} />
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex w-1/2 flex-col">
+        {/* Right panel: Thinking Partner + Hint Meter */}
+        <div className="flex w-[35%] flex-col">
           <div className="flex-1 overflow-hidden">
-            <CoachPanel
+            <ThinkingPartner
               messages={messages}
               onSendMessage={handleSendMessage}
               loading={coachLoading}

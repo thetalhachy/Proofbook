@@ -5,6 +5,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-accent: #2563eb;
+  --color-accent-faded: #2563eb10;
+  --color-hint: #d97706;
+  --color-success: #059669;
+  --color-reflection: #7c3aed;
 }
 
 :root {
@@ -35,4 +41,13 @@ body {
     background: #ededed;
     color: #0a0a0a;
   }
+}
+
+@keyframes thinking-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.thinking-pulse {
+  animation: thinking-pulse 1.5s ease-in-out infinite;
 }

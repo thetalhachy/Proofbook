@@ -27,6 +27,43 @@ export interface CoachMessage {
   hintLevel?: HintLevel;
 }
 
+export type ThinkingEventType =
+  | "started"
+  | "observation"
+  | "hypothesis"
+  | "ai_question"
+  | "attempt"
+  | "hint_requested"
+  | "correction"
+  | "insight"
+  | "solution"
+  | "reflection";
+
+export interface ThinkingEvent {
+  id: string;
+  type: ThinkingEventType;
+  label: string;
+  description?: string;
+  timestamp: number;
+}
+
+export type NotebookSection =
+  | "observations"
+  | "hypothesis"
+  | "unknowns"
+  | "reasoning"
+  | "experiments"
+  | "conclusion";
+
+export interface NotebookData {
+  observations: string;
+  hypothesis: string;
+  unknowns: string;
+  reasoning: string;
+  experiments: string;
+  conclusion: string;
+}
+
 export interface Session {
   id: string;
   challengeId: string;
@@ -34,6 +71,8 @@ export interface Session {
   completedAt?: number;
   messages: CoachMessage[];
   scratchpadContent: string;
+  notebook: NotebookData;
+  events: ThinkingEvent[];
   hintsUsed: HintLevel[];
   timeSpent: number;
   replay?: ThinkingReplay;
@@ -49,8 +88,10 @@ export interface ThinkingReplay {
   summary: string;
 }
 
-export interface ScratchpadEntry {
+export interface GraphNode {
   id: string;
-  content: string;
+  type: ThinkingEventType;
+  label: string;
   timestamp: number;
+  active: boolean;
 }
