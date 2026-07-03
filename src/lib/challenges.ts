@@ -9,8 +9,9 @@ export const challenges: Challenge[] = [
     difficulty: "beginner",
     estimatedTime: 10,
     requiredKnowledge: ["Basic arithmetic", "Pattern recognition"],
-    problemStatement:
-      "Consider the sequence: 2, 6, 12, 20, 30, ?\n\nWhat is the next number in this sequence?\n\nHint: Look at the differences between consecutive terms.",
+    problemStatement: "Consider the sequence: 2, 6, 12, 20, 30, ?",
+    goal: "Determine the next number in the sequence by identifying the underlying pattern.",
+    knownInformation: "The sequence is: 2, 6, 12, 20, 30. Each term appears to increase by an increasing amount.",
   },
   {
     id: "math-002",
@@ -20,8 +21,9 @@ export const challenges: Challenge[] = [
     difficulty: "intermediate",
     estimatedTime: 20,
     requiredKnowledge: ["Logical reasoning", "Optimization thinking"],
-    problemStatement:
-      "Four people need to cross a rickety bridge at night. They have one torch that must be used when crossing.\n\nPerson A can cross in 1 minute.\nPerson B can cross in 2 minutes.\nPerson C can cross in 5 minutes.\nPerson D can cross in 8 minutes.\n\nThe bridge can hold at most two people at a time. When two cross together, they move at the slower person's pace.\n\nWhat is the minimum total time required for all four to cross?",
+    problemStatement: "Four people need to cross a rickety bridge at night. They have one torch that must be used when crossing.\n\nPerson A can cross in 1 minute.\nPerson B can cross in 2 minutes.\nPerson C can cross in 5 minutes.\nPerson D can cross in 8 minutes.\n\nThe bridge can hold at most two people at a time. When two cross together, they move at the slower person's pace.",
+    goal: "Find the minimum total time required for all four people to cross the bridge.",
+    knownInformation: "Crossing times: A=1min, B=2min, C=5min, D=8min. Max 2 per crossing. Torch required. Slower pace governs paired crossings.",
   },
   {
     id: "phys-001",
@@ -31,8 +33,9 @@ export const challenges: Challenge[] = [
     difficulty: "beginner",
     estimatedTime: 10,
     requiredKnowledge: ["Gravitational acceleration (g = 9.8 m/s²)", "Basic kinematics"],
-    problemStatement:
-      "A ball is dropped from rest from a height of 45 meters.\n\nAssuming no air resistance and g = 9.8 m/s²:\n\n1. How long does it take to hit the ground?\n2. What is its velocity just before impact?",
+    problemStatement: "A ball is dropped from rest from a height of 45 meters.\n\nAssuming no air resistance and g = 9.8 m/s²:\n\n1. How long does it take to hit the ground?\n2. What is its velocity just before impact?",
+    goal: "Calculate (1) the time to reach the ground and (2) the velocity at impact.",
+    knownInformation: "Initial velocity = 0 m/s (dropped from rest). Height = 45m. g = 9.8 m/s². No air resistance.",
   },
   {
     id: "phys-002",
@@ -42,8 +45,9 @@ export const challenges: Challenge[] = [
     difficulty: "intermediate",
     estimatedTime: 15,
     requiredKnowledge: ["Pendulum equation T = 2π√(L/g)", "Proportional reasoning"],
-    problemStatement:
-      "A pendulum of length 1 meter has a period of approximately 2 seconds.\n\nIf you triple the length of the pendulum to 3 meters:\n\n1. Will the period increase or decrease?\n2. By what factor will it change?\n3. What will the new period be?",
+    problemStatement: "A pendulum of length 1 meter has a period of approximately 2 seconds.\n\nIf you triple the length of the pendulum to 3 meters:\n\n1. Will the period increase or decrease?\n2. By what factor will it change?\n3. What will the new period be?",
+    goal: "Determine how the period changes when the length is tripled and calculate the new period.",
+    knownInformation: "Initial length L₁ = 1m, period T₁ ≈ 2s. New length L₂ = 3m. Formula: T = 2π√(L/g). g is constant.",
   },
   {
     id: "prog-001",
@@ -53,8 +57,9 @@ export const challenges: Challenge[] = [
     difficulty: "beginner",
     estimatedTime: 10,
     requiredKnowledge: ["Basic programming (loops, conditionals)"],
-    problemStatement:
-      "Write a function that prints numbers from 1 to n.\n\nFor multiples of 3, print 'Fizz' instead of the number.\nFor multiples of 5, print 'Buzz' instead.\nFor numbers that are multiples of both 3 and 5, print 'FizzBuzz'.\n\nWrite your solution in the scratchpad below.",
+    problemStatement: "Write a function that prints numbers from 1 to n.\n\nFor multiples of 3, print 'Fizz' instead of the number.\nFor multiples of 5, print 'Buzz' instead.\nFor numbers that are multiples of both 3 and 5, print 'FizzBuzz'.",
+    goal: "Implement a function that correctly applies the FizzBuzz rules for any positive integer n.",
+    knownInformation: "Multiples of 3 → 'Fizz'. Multiples of 5 → 'Buzz'. Multiples of both → 'FizzBuzz'. Otherwise → the number.",
   },
   {
     id: "prog-002",
@@ -64,8 +69,9 @@ export const challenges: Challenge[] = [
     difficulty: "intermediate",
     estimatedTime: 15,
     requiredKnowledge: ["String manipulation", "Looping or recursion"],
-    problemStatement:
-      "Write a function that determines if a given string is a palindrome.\n\nA palindrome is a word, phrase, or sequence that reads the same forwards and backwards (ignoring spaces, punctuation, and case).\n\nExamples:\n- 'racecar' → true\n- 'A man a plan a canal panama' → true\n- 'hello' → false\n\nDescribe your approach in the scratchpad.",
+    problemStatement: "Write a function that determines if a given string is a palindrome.\n\nA palindrome is a word, phrase, or sequence that reads the same forwards and backwards (ignoring spaces, punctuation, and case).\n\nExamples:\n- 'racecar' → true\n- 'A man a plan a canal panama' → true\n- 'hello' → false",
+    goal: "Implement a function that returns true if the input string is a palindrome, false otherwise.",
+    knownInformation: "Case-insensitive. Spaces and punctuation should be ignored. Single characters and empty strings are palindromes.",
   },
   {
     id: "eng-001",
@@ -75,8 +81,9 @@ export const challenges: Challenge[] = [
     difficulty: "beginner",
     estimatedTime: 10,
     requiredKnowledge: ["Lever equation: F₁ × d₁ = F₂ × d₂"],
-    problemStatement:
-      "You have a lever with a fulcrum. A 50 kg weight sits 2 meters from the fulcrum on one side.\n\nHow much force (in Newtons) must you apply on the other side, 4 meters from the fulcrum, to lift the weight?\n\nAssume g = 9.8 m/s².\n\nRecall: Torque = Force × Distance from fulcrum. For balance: F₁ × d₁ = F₂ × d₂",
+    problemStatement: "You have a lever with a fulcrum. A 50 kg weight sits 2 meters from the fulcrum on one side.\n\nHow much force (in Newtons) must you apply on the other side, 4 meters from the fulcrum, to lift the weight?\n\nAssume g = 9.8 m/s².\n\nRecall: Torque = Force × Distance from fulcrum. For balance: F₁ × d₁ = F₂ × d₂",
+    goal: "Calculate the force required to lift the weight using the lever principle.",
+    knownInformation: "Weight mass = 50 kg. Distance from fulcrum: weight side = 2m, applied force side = 4m. g = 9.8 m/s². Lever equation: F₁d₁ = F₂d₂.",
   },
   {
     id: "bio-001",
@@ -86,8 +93,9 @@ export const challenges: Challenge[] = [
     difficulty: "beginner",
     estimatedTime: 10,
     requiredKnowledge: ["Basic enzyme kinetics", "Effect of temperature on reactions"],
-    problemStatement:
-      "An enzyme-catalyzed reaction proceeds optimally at 37°C.\n\nIf you increase the temperature to 60°C:\n1. What happens to the reaction rate initially?\n2. What happens over time?\n3. Why?\n\nExplain your reasoning step by step.",
+    problemStatement: "An enzyme-catalyzed reaction proceeds optimally at 37°C.\n\nIf you increase the temperature to 60°C:\n1. What happens to the reaction rate initially?\n2. What happens over time?\n3. Why?",
+    goal: "Explain the short-term and long-term effects of increased temperature on an enzyme-catalyzed reaction.",
+    knownInformation: "Optimal temperature = 37°C. New temperature = 60°C. Enzymes are proteins that can denature at high temperatures.",
   },
   {
     id: "math-003",
@@ -97,7 +105,8 @@ export const challenges: Challenge[] = [
     difficulty: "advanced",
     estimatedTime: 25,
     requiredKnowledge: ["Basic probability", "Conditional probability"],
-    problemStatement:
-      "You're on a game show. There are three doors. Behind one door is a car; behind the other two, goats.\n\nYou pick a door (say, Door 1). The host, who knows what's behind the doors, opens another door (say, Door 3) which has a goat.\n\nHe then asks: 'Do you want to switch to Door 2?'\n\nIs it to your advantage to switch? Why or why not?\n\nProve your answer with probability reasoning.",
+    problemStatement: "You're on a game show. There are three doors. Behind one door is a car; behind the other two, goats.\n\nYou pick a door (say, Door 1). The host, who knows what's behind the doors, opens another door (say, Door 3) which has a goat.\n\nHe then asks: 'Do you want to switch to Door 2?'\n\nIs it to your advantage to switch? Why or why not?",
+    goal: "Determine whether switching doors increases the probability of winning the car and prove your reasoning.",
+    knownInformation: "3 doors: 1 car, 2 goats. You pick one door. Host (who knows the car location) opens a different door revealing a goat. You may switch to the remaining unopened door.",
   },
 ];
