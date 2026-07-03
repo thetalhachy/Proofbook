@@ -37,9 +37,7 @@ export const ResearchLog = memo(function ResearchLog({ data, onChange, onEvent, 
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    autoSaveTimer.current = setTimeout(() => {
-      setLastEdited("just now");
-    }, 100);
+    autoSaveTimer.current = setTimeout(() => setLastEdited("just now"), 100);
     return () => clearTimeout(autoSaveTimer.current);
   }, [data]);
 
@@ -88,35 +86,34 @@ export const ResearchLog = memo(function ResearchLog({ data, onChange, onEvent, 
 
   return (
     <div className={cn("flex flex-col h-full", showFocusMode && "fixed inset-0 z-50 bg-white dark:bg-neutral-950 pt-12", className)}>
-      <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-1.5 dark:border-neutral-700">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[9px] font-medium uppercase tracking-widest text-neutral-400">Research Log</span>
-          <span className="font-mono text-[8px] text-neutral-300 dark:text-neutral-600">{totalWords} words</span>
-          <span className="font-mono text-[8px] text-neutral-300 dark:text-neutral-600">{activeSections}/7 sections</span>
+      <div className="flex items-center justify-between px-6 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-neutral-400">Research Log</span>
+          <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600">{totalWords} words</span>
+          <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600">{activeSections}/7</span>
           {lastEdited && (
             <span className={cn(
-              "font-mono text-[8px] transition-opacity",
+              "font-mono text-[11px] transition-opacity",
               lastEdited === "saved" ? "text-success" : lastEdited === "editing..." ? "text-accent" : "text-neutral-400"
             )}>
-              {lastEdited === "saved" ? "• Saved" : lastEdited === "editing..." ? "○ Editing" : lastEdited}
+              {lastEdited === "saved" ? "•" : lastEdited === "editing..." ? "○" : ""}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          {focused && (
-            <span className="font-mono text-[8px] text-accent">
-              {sections.find((s) => s.key === focused)?.label}
-              {cursorPos && cursorPos.section === focused && ` · Ln ${cursorPos.line}, Col ${cursorPos.col}`}
+        <div className="flex items-center gap-3">
+          {focused && cursorPos && cursorPos.section === focused && (
+            <span className="font-mono text-[11px] text-accent">
+              Ln {cursorPos.line}, Col {cursorPos.col}
             </span>
           )}
           <button
             onClick={() => setShowFocusMode(!showFocusMode)}
-            className={cn("font-mono text-[8px] px-1.5 py-0.5 transition-colors", showFocusMode ? "bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300" : "text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300")}
+            className={cn("font-mono text-[11px] px-2 py-0.5 transition-colors rounded-none", showFocusMode ? "bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300" : "text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300")}
           >
             {showFocusMode ? "Exit focus" : "Focus"}
           </button>
           {collapsed.size > 0 && (
-            <button onClick={() => setCollapsed(new Set())} className="font-mono text-[8px] text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300">
+            <button onClick={() => setCollapsed(new Set())} className="font-mono text-[11px] text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300">
               Expand all
             </button>
           )}
@@ -124,35 +121,40 @@ export const ResearchLog = memo(function ResearchLog({ data, onChange, onEvent, 
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-800/50">
-          {sections.map((section) => {
-            const isCollapsed = collapsed.has(section.key);
-            const isFocused = focused === section.key;
-            const hasContent = !!data[section.key]?.trim();
-            const wordCount = data[section.key]?.split(/\s+/).filter(Boolean).length || 0;
+        {sections.map((section) => {
+          const isCollapsed = collapsed.has(section.key);
+          const isFocused = focused === section.key;
+          const hasContent = !!data[section.key]?.trim();
 
-            return (
-              <div key={section.key} className={cn("transition-colors duration-200", isFocused && "bg-neutral-50 dark:bg-neutral-900/50")}>
-                <button
-                  onClick={() => toggleCollapse(section.key)}
-                  className="flex items-center gap-2 w-full px-4 py-1.5 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900/30 group"
-                >
-                  <span className={cn(
-                    "font-mono text-[10px] font-medium tracking-wider transition-colors",
-                    hasContent ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-400"
-                  )}>
-                    {section.label}
-                  </span>
-                  {hasContent && <span className="text-success text-[9px]">✓</span>}
-                  <span className="font-mono text-[8px] text-neutral-300 dark:text-neutral-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {wordCount}w
-                  </span>
-                  <span className="font-mono text-[8px] text-neutral-300 dark:text-neutral-600 ml-auto">
-                    {isCollapsed ? "[+]" : "[-]"}
-                  </span>
-                </button>
-                {!isCollapsed && (
-                  <div className="px-4 pb-2.5 animate-in fade-in duration-200">
+          return (
+            <div
+              key={section.key}
+              className={cn(
+                "transition-all duration-200",
+                isFocused && "bg-neutral-50 dark:bg-neutral-900/30"
+              )}
+            >
+              <button
+                onClick={() => toggleCollapse(section.key)}
+                className="flex items-center gap-3 w-full px-6 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900/20 group border-b border-neutral-50 dark:border-neutral-800/50"
+              >
+                <span className={cn(
+                  "font-mono text-[13px] font-medium tracking-wider transition-colors",
+                  hasContent ? "text-neutral-800 dark:text-neutral-200" : "text-neutral-400"
+                )}>
+                  {section.label}
+                </span>
+                {hasContent && <span className="text-success text-xs">✓</span>}
+                <span className="font-mono text-[11px] text-neutral-300 dark:text-neutral-600 ml-auto">
+                  {isCollapsed ? "[+]" : "[-]"}
+                </span>
+              </button>
+              {!isCollapsed && (
+                <div className={cn(
+                  "border-b border-neutral-50 dark:border-neutral-800/50 transition-colors",
+                  isFocused && "border-l-2 border-accent"
+                )}>
+                  <div className="px-6 py-3">
                     <textarea
                       ref={(el) => { textareaRefs.current[section.key] = el; }}
                       value={data[section.key]}
@@ -162,16 +164,16 @@ export const ResearchLog = memo(function ResearchLog({ data, onChange, onEvent, 
                       onSelect={() => updateCursorPos(section.key)}
                       onKeyDown={(e) => handleKeyDown(e, section.key)}
                       placeholder={section.placeholder}
-                      rows={Math.max(2, Math.ceil((data[section.key]?.length || 0) / 60) + 1)}
-                      className="w-full resize-none border-0 bg-transparent p-0 font-mono text-[13px] leading-relaxed text-neutral-800 placeholder-neutral-300 outline-none dark:text-neutral-200 dark:placeholder-neutral-600 transition-colors"
+                      rows={Math.max(3, Math.ceil((data[section.key]?.length || 0) / 50) + 1)}
+                      className="w-full resize-none border-0 bg-transparent p-0 font-mono text-[16px] leading-relaxed text-neutral-800 placeholder-neutral-300 outline-none dark:text-neutral-200 dark:placeholder-neutral-600 transition-colors"
                       spellCheck={false}
                     />
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

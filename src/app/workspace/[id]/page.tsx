@@ -247,13 +247,13 @@ export default function WorkspacePage() {
   return (
     <div className="mx-auto flex h-screen max-w-7xl flex-col">
       {/* Top bar */}
-      <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-1 dark:border-neutral-700">
-        <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/")} className="font-mono text-[10px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300">&larr; Back</button>
-          <span className="font-mono text-[10px] font-medium text-neutral-800 dark:text-neutral-200">{challenge.title}</span>
-          <span className="font-mono text-[7px] uppercase tracking-wider text-neutral-400 border border-neutral-200 dark:border-neutral-700 px-1 py-0.5">{challenge.difficulty}</span>
+      <div className="flex items-center justify-between px-6 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="flex items-center gap-4">
+          <button onClick={() => router.push("/")} className="font-mono text-[13px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors">&larr; Back</button>
+          <span className="font-mono text-[15px] font-medium text-neutral-900 dark:text-neutral-100">{challenge.title}</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5">{challenge.difficulty}</span>
         </div>
-        <button onClick={handleComplete} className="px-2.5 py-1 font-mono text-[9px] border border-neutral-200 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200">
+        <button onClick={handleComplete} className="px-4 py-2 font-mono text-[12px] bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-neutral-100 transition-colors">
           Complete session
         </button>
       </div>
@@ -270,7 +270,7 @@ export default function WorkspacePage() {
       {/* Main workspace — 3-column layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left column: Problem + Research Log */}
-        <div className="flex w-[38%] flex-col border-r border-neutral-200 dark:border-neutral-700">
+        <div className="flex w-[40%] flex-col border-r border-neutral-100 dark:border-neutral-800">
           <ProblemPanel challenge={challenge} />
           <div className="flex-1 overflow-hidden">
             <ResearchLog data={researchLog} onChange={setResearchLog} onEvent={handleResearchLogEvent} className="h-full" />
@@ -278,15 +278,15 @@ export default function WorkspacePage() {
         </div>
 
         {/* Middle column: Thinking Map + Reasoning Path */}
-        <div className="flex w-[32%] flex-col border-r border-neutral-200 dark:border-neutral-700 overflow-y-auto">
+        <div className="flex w-[32%] flex-col overflow-y-auto">
           <LiveThinkingMap nodes={mapNodes} onNodeClick={setSelectedMapNode} />
-          <div className="border-t border-neutral-200 dark:border-neutral-700">
-            <ReasoningPath events={events} mapNodes={mapNodes} />
+          <div className="border-t border-neutral-100 dark:border-neutral-800">
+            <ReasoningPath events={events} />
           </div>
         </div>
 
         {/* Right column: Thinking Partner + Hint Meter */}
-        <div className="flex w-[30%] flex-col">
+        <div className="flex w-[28%] flex-col border-l border-neutral-100 dark:border-neutral-800">
           <div className="flex-1 overflow-hidden">
             <ThinkingPartner messages={messages} onSendMessage={handleSendMessage} loading={coachLoading} />
           </div>
